@@ -67,4 +67,4 @@ rel_rech = (
 
 ## Autor
 
-Pedro Figueroa: desarrollador ETL con más de 20 años de experiencia en DataStage, PowerCenter, Oracle y SQL Server.
+Pedro Figueroa: desarrollador ETL con más de 15 años de experiencia en DataStage, PowerCenter, Oracle y SQL Server.
