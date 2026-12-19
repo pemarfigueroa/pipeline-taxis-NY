@@ -99,8 +99,36 @@ Se detectaron diferencias grandes entre los registros rechazados principalmente 
 - Para el código de rechazo V02, la máxima diferencia la tiene el Operador con ID 7, con una diferencia entre enero y marzo de un 1086%.
 - Para el código de rechazo V05, la máxima diferencia la tiene el Operador con Id 2, con una diferencia entre enero y marzo de un 148%.
 
+# Proceso de Datos en Gold.
+
+Una vez instalado dbt + DuckDB, se procede a limpiar las acarpetas que no se usan.
+
+## Creación de Seed
+
+Se crean en la carpeta `./taxis_ny_gold/seeds` los archivos maestros de formas de pago y tarifa, ambos como archivos csv separados por coma. \
+
+Se ejecutan los siguientes comandos para crear estas tablas en DuckDB.
+
+```
+dbt debug
+dbt seed
+```
+
+Luego se modifica el archivo `taxis_ny_gold/dbt_project.yml` con lo siguiente:
+
+```
+models:
+  taxis_ny_gold:
+    staging:
+      +materialized: view
+    marts:
+      +materialized: table
+```
+
+Luego se crean la 4 dimensiones, en `taxis_ny_gold/models/marts/`.
+
 #### Por el momento estos son los modulos que se requieren instalar
 #### Claude esto no considerarlo por ahora
 - `pip install requests`
 - `pip install pandas pyarow`
-- `pip install duckdb`
+- `pip install dbt-duckdb`
