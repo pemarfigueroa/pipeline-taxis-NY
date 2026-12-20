@@ -1,0 +1,81 @@
+version: 2
+
+models:
+  - name: dim_zona
+    description: "Dimensión de zonas de taxi de Nueva York."
+    columns:
+      - name: id_zona
+        tests:
+          - unique
+          - not_null
+
+  - name: dim_forma_pago
+    description: "Catálogo oficial de formas de pago según diccionario TLC."
+    columns:
+      - name: id_forma_pago
+        tests:
+          - unique
+          - not_null
+          - accepted_values:
+              values: [0, 1, 2, 3, 4, 5, 6]
+              quote: false
+
+  - name: dim_tarifa
+    description: "Catálogo oficial de códigos de tarifa según diccionario TLC."
+    columns:
+      - name: id_tarifa
+        tests:
+          - unique
+          - not_null
+
+  - name: dim_fecha
+    description: "Dimensión calendario para Q1 2025."
+    columns:
+      - name: fecha
+        tests:
+          - unique
+          - not_null
+
+  - name: fct_viajes
+    description: "Tabla de hechos con viajes válidos de taxis amarillos."
+    columns:
+      - name: fecha
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_fecha')
+              field: fecha
+      - name: id_zona_origen
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_zona')
+              field: id_zona
+      - name: id_zona_destino
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_zona')
+              field: id_zona
+      - name: id_forma_pago
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_forma_pago')
+              field: id_forma_pago
+      - name: id_tarifa
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_tarifa')
+              field: id_tarifa
+
+  - name: mart_viajes_diarios_zona
+    description: "Agregado diario por zona de origen para consumo analítico."
+    columns:
+      - name: fecha
+        tests:
+          - not_null
+      - name: id_zona_origen
+        tests:
+          - not_null
