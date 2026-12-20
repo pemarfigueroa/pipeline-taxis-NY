@@ -101,11 +101,11 @@ Se detectaron diferencias grandes entre los registros rechazados principalmente 
 
 # Proceso de Datos en Gold.
 
-Una vez instalado dbt + DuckDB, se procede a limpiar las acarpetas que no se usan.
+Una vez instalado dbt + DuckDB, se procede a limpiar las carpetas que no se usan.
 
 ## Creación de Seed
 
-Se crean en la carpeta `./taxis_ny_gold/seeds` los archivos maestros de formas de pago y tarifa, ambos como archivos csv separados por coma. \
+Se crean en la carpeta `./taxis_ny_gold/seeds` los archivos maestros de formas de pago y tarifa, ambos como archivos csv separados por coma. 
 
 Se ejecutan los siguientes comandos para crear estas tablas en DuckDB.
 
@@ -127,8 +127,47 @@ models:
 
 Luego se crean la 4 dimensiones, en `taxis_ny_gold/models/marts/`.
 
+ - `dim_fecha`
+ - `dim_forma_pago`
+ - `dim_tarifa`
+ - `dim_zona`: tiene doble rol, ya se para origen como para destino.
+
+
+Agregamos la parametrización en el archivo `taxis_ny_gold/dbt_project.yml` antes de `models`
+
+```
+vars:
+  anio: 2025
+  mes: 1
+```
+
+Luego creamos el archivo `stg_viajes.sql` en el `staging` que lee la informacion correspondiente desde los archivos parquet en silver.
+
+A continuación se crea la tabla `fct_table` y la tabla `mart_viajes_diarios_zona`.
+
+Se ejecuta los 3 meses de la siguiente forma:
+
+```
+dbt run --vars '{"anio": 2025, "mes": 1}'
+dbt run --vars '{"anio": 2025, "mes": 2}'
+dbt run --vars '{"anio": 2025, "mes": 3}'
+```
+
+## Preparación de validaciones
+
+Se crea el archivo `taxis_ny_gold/models/marts/schema.yml`, en el cual se configuran todas las pruebas de calidad, en total son 21 pruebas.
+
+una vez creado se ejecutan las pruebas con:
+
+`dbt test`
+
+Y no entrega como resultado final:
+
+![Resultado Test de Calidad](img/Modelo_Estrella_Resultado_tests_de_Calidad.png)
+
+
 #### Por el momento estos son los modulos que se requieren instalar
-#### Claude esto no considerarlo por ahora
+
 - `pip install requests`
 - `pip install pandas pyarow`
 - `pip install dbt-duckdb`
