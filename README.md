@@ -5,11 +5,11 @@ Proyecto personal de estudio, usando datos de Taxis amarillos de New York.
 Se define que ni datos ni archivos duckdb se versionan.
 
 ## Proceso de extraccion Data Taxi Amarillo a Bronze
-En este proceso se extrae la data desde el origen, y se almacena en sus respectivas capetas usando Particionamiento HIVE.
+En este proceso se extrae la data desde el origen, y se almacena en sus respectivas carpetas usando Particionamiento HIVE.
 
 ** Ejecución **
 - `python src/01-extraer.py 2025 1` \
-   Resutado: el archivo del periodo 202501 tiene 3475226 lineas.
+   Resultado: el archivo del periodo 202501 tiene 3475226 lineas.
 - `python src/01-extraer.py 2025 2` \
    Resultado: el archivo del periodo 202502 tiene 3577543 lineas.
 - `python src/01-extraer.py 2025 3` \
@@ -37,8 +37,8 @@ Solicitud recibida de validacion de registros:
 | V02    | La fecha de fin es anterior o igual a la de inicio |
 | V03    | El viaje dura más de 24 horas |
 | V04    | Distancia menor o igual a cero |
-| V05    | Tarifa (fare_amount) o total (total_amount)negativos |
-| V06    | Zona de origen o destino que no existe en la tablade zonas |
+| V05    | Tarifa (fare_amount) o total (total_amount) negativos |
+| V06    | Zona de origen o destino que no existe en la tabla de zonas |
 | V07    | Forma de pago fuera de los códigos del diccionario |
 | V08    | Pasajeros igual a cero |
 | V09    | Registro duplicado exacto: se acepta uno, el resto se rechaza |
@@ -125,12 +125,12 @@ models:
       +materialized: table
 ```
 
-Luego se crean la 4 dimensiones, en `taxis_ny_gold/models/marts/`.
+Luego se crean las 4 dimensiones, en `taxis_ny_gold/models/marts/`.
 
  - `dim_fecha`
  - `dim_forma_pago`
  - `dim_tarifa`
- - `dim_zona`: tiene doble rol, ya se para origen como para destino.
+ - `dim_zona`: tiene doble rol, ya sea para origen como para destino.
 
 
 Agregamos la parametrización en el archivo `taxis_ny_gold/dbt_project.yml` antes de `models`
@@ -143,7 +143,7 @@ vars:
 
 Luego creamos el archivo `stg_viajes.sql` en el `staging` que lee la informacion correspondiente desde los archivos parquet en silver.
 
-A continuación se crea la tabla `fct_table` y la tabla `mart_viajes_diarios_zona`.
+A continuación se crea la tabla `fct_viajes` y la tabla `mart_viajes_diarios_zona`.
 
 Se ejecuta los 3 meses de la siguiente forma:
 
@@ -161,7 +161,7 @@ una vez creado se ejecutan las pruebas con:
 
 `dbt test`
 
-Y no entrega como resultado final:
+Y nos entrega como resultado final:
 
 ![Resultado Test de Calidad](img/Modelo_Estrella_Resultado_tests_de_Calidad.png)
 
@@ -169,5 +169,6 @@ Y no entrega como resultado final:
 #### Por el momento estos son los modulos que se requieren instalar
 
 - `pip install requests`
-- `pip install pandas pyarow`
+- `pip install pandas pyarrow`
 - `pip install dbt-duckdb`
+
